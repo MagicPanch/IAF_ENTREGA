@@ -46,6 +46,22 @@ test('OpenAI adapter uses the Responses API and returns a structured proposal', 
   await assert.rejects(createInterpreter()('Hola'), /OPENAI_API_KEY/);
 });
 
+test('OpenAI 429 distinguishes depleted credits, spending limits and temporary throttling', async () => {
+  const cases = [
+    ['credit_balance_exhausted', 'insufficient_quota', /saldo .*se agotó/],
+    ['project_spend_limit_exceeded', 'insufficient_quota', /límite de gasto o de uso/],
+    ['insufficient_quota', 'insufficient_quota', /no tiene cuota disponible/],
+    ['rate_limit_exceeded', 'rate_limit_error', /límite temporal/],
+  ] as const;
+  for (const [code, type, message] of cases) {
+    const interpret = createInterpreter({
+      key: 'unit-test',
+      fetcher: async () => Response.json({ error: { code, type } }, { status: 429 }),
+    });
+    await assert.rejects(interpret('Transferí a Sofía'), { status: 429, message });
+  }
+});
+
 test('HTTP review, clarification, simulation confirmation and history', async (t) => {
   const store = createStore(':memory:');
   const app = createApp(store, async message => message === 'Transferí 1500 a Sofía'

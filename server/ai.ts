@@ -35,6 +35,23 @@ export function createInterpreter(options: { key?: string; model?: string; fetch
     } catch {
       throw new AppError(502, 'No se pudo conectar con OpenAI. Probá nuevamente o usá el formulario.');
     }
+    if (response.status === 429) {
+      const error = (await response.json().catch(() => null))?.error;
+      const code = error?.code;
+      if (code === 'credit_balance_exhausted') {
+        throw new AppError(429, 'El saldo de la API de OpenAI se agotó. Revisá Billing en OpenAI Platform.');
+      }
+      if (['organization_spend_limit_exceeded', 'project_spend_limit_exceeded', 'api_key_spend_limit_exceeded', 'organization_usage_limit_exceeded'].includes(code)) {
+        throw new AppError(429, 'La API de OpenAI alcanzó un límite de gasto o de uso. Revisá los límites del proyecto y la organización.');
+      }
+      if (code === 'insufficient_quota' || error?.type === 'insufficient_quota') {
+        throw new AppError(429, 'El proyecto de OpenAI no tiene cuota disponible. Revisá el saldo y la facturación de la API.');
+      }
+      if (code === 'rate_limit_exceeded' || code === 'slow_down' || error?.type === 'rate_limit_error') {
+        throw new AppError(429, 'OpenAI alcanzó un límite temporal de solicitudes. Esperá un momento y volvé a intentar.');
+      }
+      throw new AppError(429, 'OpenAI rechazó la solicitud por cuota o frecuencia. Revisá el saldo y los límites de la API.');
+    }
     if (!response.ok) throw new AppError(502, 'OpenAI no pudo responder (' + response.status + '). Revisá la clave, el modelo y el saldo de API.');
     try {
       const result = await response.json();
