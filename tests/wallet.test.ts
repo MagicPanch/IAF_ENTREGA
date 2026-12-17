@@ -87,7 +87,9 @@ test('MCP stdio resolves configured recipients and rejects missing contacts', as
 test('Codespaces accepts its forwarded origin and rejects unrelated hosts and origins', async (t) => {
   const store = createStore(':memory:');
   const origin = 'https://test-space-3000.app.github.dev';
-  const app = createApp(store, createInterpreter(), false, origin);
+  const app = createApp(store, async () => ({
+    contactId: 'sofia', amount: '9000', currency: 'ARS', question: null,
+  }), true, origin);
   app.listen(0, '127.0.0.1');
   await once(app, 'listening');
   t.after(async () => {
@@ -108,4 +110,17 @@ test('Codespaces accepts its forwarded origin and rejects unrelated hosts and or
   assert.equal(await status('localhost:3000', origin), 200);
   assert.equal(await status('test-space-3000.app.github.dev', 'https://other-3000.app.github.dev'), 403);
   assert.equal(await status('other-3000.app.github.dev', origin), 403);
+
+  function draft(requestOrigin: string, fetchSite: string) {
+    return fetch(`http://127.0.0.1:${address.port}/api/drafts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: requestOrigin, 'Sec-Fetch-Site': fetchSite },
+      body: JSON.stringify({ mode: 'simulation', message: 'Transferí 9000 a Sofía' }),
+    });
+  }
+  const proxied = await draft('http://localhost:3000', 'same-origin');
+  assert.equal(proxied.status, 200);
+  assert.equal((await proxied.json()).amount, 900000);
+  assert.equal((await draft('https://external.example', 'cross-site')).status, 403);
+  assert.equal((await draft('https://other-3000.app.github.dev', 'same-site')).status, 403);
 });

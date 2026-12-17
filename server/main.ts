@@ -116,7 +116,11 @@ export function createApp(store: ReturnType<typeof createStore>, interpret: Inte
         return;
       }
       const origin = req.headers.origin;
-      if (origin && origin !== forwardedOrigin && !(localHost && origin === 'http://' + host)) {
+      const fetchSite = req.headers['sec-fetch-site'];
+      // Behind Codespaces, the browser can verify the original origin even if the proxy rewrites it.
+      const sameOriginViaCodespaces = Boolean(forwardedOrigin) && fetchSite === 'same-origin';
+      const knownOrigin = origin === forwardedOrigin || (localHost && origin === 'http://' + host);
+      if (fetchSite === 'cross-site' || fetchSite === 'same-site' || (origin && !knownOrigin && !sameOriginViaCodespaces)) {
         throw new AppError(403, 'Origen inválido.');
       }
       let body: any = {};
