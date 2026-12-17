@@ -12,6 +12,7 @@ const result = await build({
   entryPoints: ['app.tsx'],
   outdir: dist,
   bundle: true,
+  format: 'iife',
   write: false,
   jsx: 'automatic',
   tsconfigRaw: {},
@@ -35,5 +36,5 @@ const result = await build({
 await mkdir(dist, { recursive: true });
 await Promise.all(result.outputFiles.map(file => writeFile(resolve(dist, basename(file.path)), file.contents)));
 const page = await readFile(resolve(web, 'index.html'), 'utf8');
-await writeFile(resolve(dist, 'index.html'), page.replace('./app.tsx', '/app.js')
+await writeFile(resolve(dist, 'index.html'), page.replace('type="module" src="./app.tsx"', 'defer src="/app.js"')
   .replace('</head>', '  <link rel="stylesheet" href="/app.css">\n</head>'));

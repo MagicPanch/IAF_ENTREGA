@@ -108,16 +108,16 @@ export function createApp(store: ReturnType<typeof createStore>, interpret: Inte
       if (!localHost && host !== forwardedHost) {
         throw new AppError(403, 'Abrí la aplicación desde localhost o el puerto privado del Codespace.');
       }
-      const origin = req.headers.origin;
-      if (origin && origin !== forwardedOrigin && !(localHost && origin === 'http://' + host)) {
-        throw new AppError(403, 'Origen inválido.');
-      }
       const url = new URL(req.url ?? '/', 'http://localhost');
       const asset = req.method === 'GET' && assets.get(url.pathname);
       if (asset) {
         const content = await readFile(new URL('../dist/' + asset[0], import.meta.url));
         res.writeHead(200, { 'Content-Type': asset[1] }).end(content);
         return;
+      }
+      const origin = req.headers.origin;
+      if (origin && origin !== forwardedOrigin && !(localHost && origin === 'http://' + host)) {
+        throw new AppError(403, 'Origen inválido.');
       }
       let body: any = {};
       if (req.method === 'POST') {
