@@ -8,7 +8,7 @@ type Contact = { id: string; name: string; address: string };
 type Draft = {
   id: string; contact: string; amount: number; balance: number; address: string;
   hash?: string; transactionHash?: string; state?: string; latency?: number;
-  sponsoredGas?: string; confirmationMs?: number;
+  sponsoredGas?: string; confirmationMs?: number; requiresNewSignature?: boolean;
 };
 type Account = { owner: string; account: string; balance: number; history: Draft[] };
 type Status = { balance: number; contacts: Contact[]; history: Draft[]; aiEnabled: boolean };
@@ -101,6 +101,11 @@ function App() {
     if (!wallet) throw new Error('Abrí MetaMask y conectá la cuenta de prueba.');
     const signature = await signTransfer(wallet, owner, draft.hash);
     const result = await api<Draft>('chain/confirm', { id: draft.id, signature });
+    if (result.requiresNewSignature) {
+      setDraft(result);
+      setNotice('El precio del gas cambió. Revisá el borrador actualizado y volvé a firmar.');
+      return;
+    }
     setCurrent(result);
     setDraft(undefined);
     if (result.state === 'confirmed') {

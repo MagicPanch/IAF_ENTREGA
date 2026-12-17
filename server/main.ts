@@ -5,6 +5,7 @@ import { createGeminiInterpreter, createInterpreter, type Interpret } from './ai
 import { AppError, amountInUnits, contactFor, contacts } from './domain.ts';
 import { startMcp } from './mcp.ts';
 import { createStore } from './store.ts';
+import { StaleGasPriceError } from '../chain/alto.ts';
 
 type Draft = {
   id: string; contact: string; address: string; amount: number;
@@ -86,9 +87,18 @@ export function createApp(store: ReturnType<typeof createStore>, interpret: Inte
         try {
           await chain.submitTransfer(draft.owner!, draft.hash!, draft.operation, body.signature);
         } catch (error) {
-          delete draft.state;
-          delete draft.date;
-          throw error;
+          try {
+            if (!(error instanceof StaleGasPriceError)) throw error;
+            const updated = await call('prepare_transfer', {
+              owner: draft.owner, contactId: draft.contact, amount: draft.amount,
+            });
+            Object.assign(draft, updated);
+            const { operation, state, date, ...review } = draft;
+            return { ...review, requiresNewSignature: true };
+          } finally {
+            delete draft.state;
+            delete draft.date;
+          }
         }
       }
       if (draft.state === 'pending') {

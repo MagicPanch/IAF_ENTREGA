@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { AppError, assertBalance } from '../server/domain.ts';
+import { bundle, gasFees } from './alto.ts';
 import {
   concatHex, createPublicClient, createWalletClient, encodeFunctionData, getAddress, http, isAddress,
   numberToHex, parseAbi, recoverMessageAddress, zeroAddress,
@@ -29,22 +30,6 @@ type Operation = {
 async function config(): Promise<Deployment> {
   try { return JSON.parse(await readFile(new URL('../.wallet/chain.json', import.meta.url), 'utf8')); }
   catch { throw new AppError(503, 'Todavía falta desplegar los contratos del MVP2. Consultá el README.'); }
-}
-
-async function bundle(method: string, params: unknown[]) {
-  let response;
-  try {
-    response = await fetch('http://127.0.0.1:4337/v2/rpc', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(6500),
-    });
-    const result = await response.json();
-    if (response.ok && !result.error) return result.result;
-    if (result.error) throw new AppError(409, 'Alto rechazó la operación: ' + String(result.error.message).slice(0, 240));
-  } catch (error) {
-    if (error instanceof AppError) throw error;
-  }
-  throw new AppError(503, 'Alto no responde en el puerto 4337.');
 }
 
 function signer(owner: unknown): Address {
@@ -93,12 +78,12 @@ export async function prepareTransfer(owner: unknown, recipient: Address, amount
   const execution = encodeFunctionData({ abi: transferAbi, functionName: 'send', args: [recipient, BigInt(amount)] });
   const target = concatHex([deployed.executor, numberToHex(0, { size: 32 }), execution]);
   const callData = encodeFunctionData({ abi: executeAbi, functionName: 'execute', args: [numberToHex(0, { size: 32 }), target] });
-  const fees = await rpc.estimateFeesPerGas();
+  const fees = await gasFees();
   const operation: Operation = {
     sender: account.account, nonce: numberToHex(nonce), callData,
     signature: ('0x' + '11'.repeat(64) + '1b') as Hex,
     paymaster: deployed.paymaster, paymasterData: '0x',
-    maxFeePerGas: numberToHex(fees.maxFeePerGas), maxPriorityFeePerGas: numberToHex(fees.maxPriorityFeePerGas),
+    ...fees,
     callGasLimit: '0x0', verificationGasLimit: '0x0', preVerificationGas: '0x0',
     paymasterVerificationGasLimit: '0x186a0', paymasterPostOpGasLimit: '0xc350',
   };
