@@ -18,7 +18,7 @@ Billetera web de pruebas para revisar transferencias en español antes de autori
 
 ### Levantar la aplicación
 
-Creá un Codespace desde **Code → Codespaces → Create codespace** o retomá el que ya tenés. Si retomás uno, actualizá el código con `git pull --ff-only`. En la terminal del Codespace, ejecutá el siguiente comando.
+Creá un Codespace desde **Code → Codespaces → Create codespace**. En la terminal del Codespace, ejecutá el siguiente comando.
 
 ```bash
 bash .devcontainer/start.sh
