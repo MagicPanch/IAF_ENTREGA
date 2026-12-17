@@ -1,4 +1,6 @@
 import { build } from 'esbuild';
+// Load the renderer to catch incompatible React versions before bundling.
+import 'react-dom/client';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { basename, extname, resolve, dirname } from 'node:path';
