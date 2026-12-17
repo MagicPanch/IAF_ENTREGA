@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { errorMessage, selectAnvil, signTransfer, type Provider } from './wallet.ts';
 import './style.css';
 
 type Mode = 'simulation' | 'chain';
@@ -11,7 +12,6 @@ type Draft = {
 };
 type Account = { owner: string; account: string; balance: number; history: Draft[] };
 type Status = { balance: number; contacts: Contact[]; history: Draft[]; aiEnabled: boolean };
-type Provider = { request: (call: { method: string; params?: unknown[] }) => Promise<any> };
 const provider = () => (window as Window & { ethereum?: Provider }).ethereum;
 const formatNumber = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const format = (amount: number, mode: Mode) => (mode === 'simulation' ? '$ ' : '') + formatNumber.format(amount / 100) + (mode === 'chain' ? ' IAF' : '');
@@ -67,25 +67,17 @@ function App() {
 
   async function run(action: () => Promise<void>) {
     setBusy(true); setError(''); setNotice('');
-    try { await action(); } catch (error) { setError(error instanceof Error ? error.message : 'Ocurrió un error.'); }
+    try { await action(); } catch (error) { setError(errorMessage(error)); }
     finally { setBusy(false); }
   }
 
   async function connect() {
     const wallet = provider();
     if (!wallet) throw new Error('Instalá una billetera de navegador compatible con Ethereum.');
-    const [address] = await wallet.request({ method: 'eth_requestAccounts' });
-    if (!address) throw new Error('No se seleccionó una cuenta.');
-    if (await wallet.request({ method: 'eth_chainId' }) !== '0x7a69') {
-      try { await wallet.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x7a69' }] }); }
-      catch (error) {
-        if ((error as { code?: number }).code !== 4902) throw error;
-        await wallet.request({ method: 'wallet_addEthereumChain', params: [{
-          chainId: '0x7a69', chainName: 'IAF · Anvil', rpcUrls: ['http://127.0.0.1:8545'],
-          nativeCurrency: { name: 'Test Ether', symbol: 'ETH', decimals: 18 },
-        }] });
-      }
-    }
+    const accounts = await wallet.request({ method: 'eth_requestAccounts' });
+    const address = Array.isArray(accounts) ? accounts[0] : undefined;
+    if (typeof address !== 'string' || !/^0x[\da-f]{40}$/i.test(address)) throw new Error('No se seleccionó una cuenta.');
+    await selectAnvil(wallet);
     await refresh(address);
     setOwner(address);
   }
@@ -106,10 +98,8 @@ function App() {
       return;
     }
     const wallet = provider();
-    if (!wallet || await wallet.request({ method: 'eth_chainId' }) !== '0x7a69') {
-      throw new Error('Seleccioná la red local Anvil en tu billetera.');
-    }
-    const signature = await wallet.request({ method: 'personal_sign', params: [draft.hash, owner] });
+    if (!wallet) throw new Error('Abrí MetaMask y conectá la cuenta de prueba.');
+    const signature = await signTransfer(wallet, owner, draft.hash);
     const result = await api<Draft>('chain/confirm', { id: draft.id, signature });
     setCurrent(result);
     setDraft(undefined);
