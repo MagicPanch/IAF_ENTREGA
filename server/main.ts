@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import { createInterpreter, type Interpret } from './ai.ts';
+import { createGeminiInterpreter, createInterpreter, type Interpret } from './ai.ts';
 import { AppError, amountInUnits, contactFor, contacts } from './domain.ts';
 import { startMcp } from './mcp.ts';
 import { createStore } from './store.ts';
@@ -152,13 +152,17 @@ export function createApp(store: ReturnType<typeof createStore>, interpret: Inte
 if (import.meta.main) {
   await mkdir('.wallet', { recursive: true });
   const store = createStore('.wallet/wallet.sqlite');
-  const key = process.env.OPENAI_API_KEY;
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  const openAIKey = process.env.OPENAI_API_KEY?.trim();
+  const interpret = geminiKey
+    ? createGeminiInterpreter({ key: geminiKey, model: process.env.GEMINI_MODEL || undefined })
+    : createInterpreter({ key: openAIKey, model: process.env.OPENAI_MODEL });
   const port = Number(process.env.PORT || 3000);
   const { CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN } = process.env;
   const forwardedOrigin = CODESPACES === 'true' && CODESPACE_NAME && GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN
     ? `https://${CODESPACE_NAME}-${port}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`
     : undefined;
-  const server = createApp(store, createInterpreter({ key, model: process.env.OPENAI_MODEL }), Boolean(key?.trim()), forwardedOrigin);
+  const server = createApp(store, interpret, Boolean(geminiKey || openAIKey), forwardedOrigin);
   server.listen(port, forwardedOrigin ? '0.0.0.0' : '127.0.0.1', () => {
     console.log('Billetera IAF en ' + (forwardedOrigin ?? 'http://127.0.0.1:' + port));
   });

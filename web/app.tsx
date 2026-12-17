@@ -170,7 +170,7 @@ function App() {
             <label htmlFor="message">Pedile una transferencia a la IA</label>
             <textarea id="message" value={message} maxLength={500} rows={2} onChange={event => setMessage(event.target.value)} placeholder={mode === 'chain' ? 'Transferí 10 IAF a Sofía' : 'Transferí 1.500 pesos a Sofía'} />
             <button className="primary" disabled={!status?.aiEnabled || busy || !message.trim() || (mode === 'chain' && (!owner || current?.state === 'pending'))}>Preparar con IA</button>
-            {status && !status.aiEnabled && <p className="hint">Configurá la clave de OpenAI para habilitar el asistente.</p>}
+            {status && !status.aiEnabled && <p className="hint">Configurá GEMINI_API_KEY u OPENAI_API_KEY para habilitar el asistente.</p>}
           </form>
           <form className="manual" onSubmit={event => { event.preventDefault(); void run(() => preview({ contactId: contact, amount })); }}>
             <div><label htmlFor="contact">Destinatario</label><select id="contact" value={contact} required onChange={event => setContact(event.target.value)}>

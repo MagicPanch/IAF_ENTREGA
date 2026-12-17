@@ -5,13 +5,13 @@ Billetera web de pruebas para revisar transferencias en español antes de autori
 ## Requisitos
 
 - Node.js 24 y npm.
-- Internet para instalar dependencias y utilizar la API de OpenAI. Para el asistente, configurá la clave de tu proyecto en el backend.
+- Internet para instalar dependencias y utilizar la API de Gemini u OpenAI. Para el asistente, configurá la clave de tu proyecto en el backend.
 - Para Red local, Docker Desktop en modo de contenedores Linux, Docker Compose y una billetera Ethereum en el navegador, por ejemplo MetaMask.
 
 ## Ejecutar en GitHub Codespaces
 
 1. Subí el proyecto a GitHub. En el repositorio, abrí **Code → Codespaces → Create codespace**. El contenedor instala Node.js 24, Docker Compose y las dependencias del proyecto.
-2. Para usar el asistente, agregá `OPENAI_API_KEY` en **Settings → Codespaces → Secrets** de tu cuenta de GitHub y autorizá este repositorio. Si el Codespace ya estaba abierto, detenelo y volvé a iniciarlo para cargar el secreto. [Secretos de Codespaces](https://docs.github.com/en/codespaces/managing-your-codespaces/managing-your-account-specific-secrets-for-github-codespaces)
+2. Creá una clave en [Google AI Studio](https://aistudio.google.com/api-keys) y guardala como `GEMINI_API_KEY` en [Settings → Codespaces → Secrets](https://github.com/settings/codespaces). Autorizá este repositorio. Al cargar ese secreto, la app usa Gemini 3.5 Flash-Lite. Si preferís OpenAI, configurá únicamente `OPENAI_API_KEY`. Si el Codespace ya estaba abierto, detenelo y volvé a iniciarlo para cargar el secreto. [Secretos de Codespaces](https://docs.github.com/en/codespaces/managing-your-codespaces/managing-your-account-specific-secrets-for-github-codespaces)
 3. En la terminal del Codespace, ejecutá:
 
    ```bash
@@ -28,7 +28,7 @@ gh codespace ports forward 8545:8545 --codespace NOMBRE_DEL_CODESPACE
 
 Con el túnel abierto, la billetera llega a la RPC en `http://127.0.0.1:8545`, red 31337. Alto queda dentro del Codespace. Mantené los puertos de RPC fuera de la exposición pública. [GitHub CLI](https://cli.github.com/manual/gh_codespace_ports_forward)
 
-Para verificar la red y el patrocinio sin una extensión de navegador ni consultas a OpenAI, ejecutá en el Codespace:
+Para verificar la red y el patrocinio sin una extensión de navegador ni consultas a la API de IA, ejecutá en el Codespace:
 
 ```bash
 bash .devcontainer/start.sh --test
@@ -44,7 +44,7 @@ Copy-Item .env.example .env
 npm.cmd run dev
 ```
 
-Abrí **http://127.0.0.1:3000**. Para habilitar la IA, editá `.env`, completá `OPENAI_API_KEY` y reiniciá el servidor. `OPENAI_MODEL` selecciona el modelo. El backend envía el texto del pedido a OpenAI. La clave queda en el servidor y `.env` está excluido de Git. El formulario manual se puede usar desde el primer arranque.
+Abrí **http://127.0.0.1:3000**. Para habilitar la IA, editá `.env`, completá `GEMINI_API_KEY` u `OPENAI_API_KEY` y reiniciá el servidor. Si hay dos claves, Gemini tiene prioridad. Podés cambiar los modelos con `GEMINI_MODEL` u `OPENAI_MODEL`. El backend envía el texto al proveedor seleccionado. Las claves quedan en el servidor y `.env` está excluido de Git. El formulario manual se puede usar desde el primer arranque.
 
 Para editar la interfaz con recarga automática, dejá el backend corriendo en el puerto 3000 y ejecutá `npm.cmd run dev:vite` en otra terminal. Vite se descarga la primera vez y sirve la interfaz en `http://127.0.0.1:5173`.
 
@@ -78,11 +78,11 @@ npm.cmd test
 npm.cmd run test:chain
 ```
 
-Las pruebas principales verifican importes, saldo, idempotencia, flujo HTTP, la integración de OpenAI con respuestas de prueba y el transporte MCP. La prueba de cadena requiere Anvil y Alto y comprueba la firma, el recibo, el depósito del paymaster y el saldo del destinatario. Utiliza claves y tokens de desarrollo y no consume la API de OpenAI. Para la prueba real de IA, usá el recorrido de la interfaz con tu clave configurada.
+Las pruebas principales verifican importes, saldo, idempotencia, flujo HTTP, las integraciones de Gemini y OpenAI con respuestas simuladas y el transporte MCP. La prueba de cadena requiere Anvil y Alto y comprueba la firma, el recibo, el depósito del paymaster y el saldo del destinatario. Utiliza claves y tokens de desarrollo y no consume una API de IA. Para la prueba real de IA, usá el recorrido de la interfaz con tu clave configurada.
 
 ## Arquitectura y alcance
 
-- La interfaz React utiliza un servidor Node.js local. El backend obtiene el borrador estructurado de OpenAI y valida los datos antes de la revisión.
+- La interfaz React utiliza un servidor Node.js local. El backend obtiene el borrador estructurado de Gemini u OpenAI y valida los datos antes de la revisión.
 - En red local, el backend usa MCP por `stdio` para resolver contactos, consultar saldo y preparar la operación. Una billetera externa firma la operación y el backend la remite a Alto.
 - La cuenta reutiliza la implementación modular de OpenZeppelin con un módulo validador ECDSA y un módulo ejecutor para el token de prueba. Los contratos están destinados a la demostración en Anvil.
 - La prueba de entrega usa la cadena local. Sepolia, la app móvil nativa, EIP-7702, la recuperación social, la auditoría y el encuadre regulatorio del producto operativo quedan para entregas posteriores.

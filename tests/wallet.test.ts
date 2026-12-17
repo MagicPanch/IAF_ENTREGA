@@ -5,7 +5,7 @@ import { get } from 'node:http';
 import { amountInUnits, contacts } from '../server/domain.ts';
 import { createStore } from '../server/store.ts';
 import { createApp } from '../server/main.ts';
-import { createInterpreter } from '../server/ai.ts';
+import { createGeminiInterpreter, createInterpreter } from '../server/ai.ts';
 import { startMcp } from '../server/mcp.ts';
 
 test('amounts use integer minor units and reject unsupported input', () => {
@@ -60,6 +60,34 @@ test('OpenAI 429 distinguishes depleted credits, spending limits and temporary t
     });
     await assert.rejects(interpret('Transferí a Sofía'), { status: 429, message });
   }
+});
+
+test('Gemini builds a structured draft and rejects unknown recipients', async () => {
+  const intent = { contactId: 'sofia', amount: '9000', currency: null, question: null };
+  const interpret = createGeminiInterpreter({
+    key: 'gemini-unit-test',
+    fetcher: async (url, init) => {
+      assert.equal(url, 'https://generativelanguage.googleapis.com/v1beta/interactions');
+      const headers = new Headers(init?.headers);
+      assert.equal(headers.get('x-goog-api-key'), 'gemini-unit-test');
+      assert.equal(headers.get('authorization'), null);
+      const body = JSON.parse(String(init?.body));
+      assert.equal(body.model, 'gemini-3.5-flash-lite');
+      assert.equal(body.store, false);
+      assert.equal(body.response_format.mime_type, 'application/json');
+      const draft = body.input.includes('Sofía') ? intent : { ...intent, contactId: 'unknown' };
+      return Response.json({
+        steps: [
+          { type: 'thought', content: [{ type: 'text', text: 'Ignore this part.' }] },
+          { type: 'model_output', content: [{ type: 'text', text: JSON.stringify(draft) }] },
+        ],
+      });
+    },
+  });
+  assert.deepEqual(await interpret('Transferí 9000 a Sofía'), intent);
+  await assert.rejects(interpret('Transferí a otro contacto'), /respuesta incompleta/);
+  const limited = createGeminiInterpreter({ key: 'gemini-unit-test', fetcher: async () => new Response(null, { status: 429 }) });
+  await assert.rejects(limited('Transferí a Sofía'), { status: 429, message: /cuota/ });
 });
 
 test('HTTP review, clarification, simulation confirmation and history', async (t) => {
