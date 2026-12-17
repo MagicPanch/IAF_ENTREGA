@@ -1,0 +1,11 @@
+{
+  "name": "iaf-chain",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@account-abstraction/contracts": "0.7.0",
+    "@openzeppelin/contracts": "5.4.0",
+    "solc": "0.8.28",
+    "viem": "2.37.3"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "billetera-iaf",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node --env-file-if-exists=.env server/main.ts",
+    "dev": "npm run build && npm start",
+    "dev:vite": "npm exec --yes --package vite@7.2.2 -- vite",
+    "test": "node --test tests/*.test.ts",
+    "test:chain": "node --env-file-if-exists=.env --test chain/integration.ts"
+  },
+  "dependencies": {
+    "react": "19.2.6",
+    "react-dom": "19.2.5"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1"
+  }
+}

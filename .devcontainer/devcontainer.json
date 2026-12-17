@@ -1,0 +1,13 @@
+{
+  "name": "Billetera IAF",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+  },
+  "postCreateCommand": "npm ci && npm --prefix chain install",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "Billetera IAF", "onAutoForward": "notify" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}

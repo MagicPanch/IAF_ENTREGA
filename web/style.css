@@ -1,0 +1,51 @@
+* { box-sizing: border-box; }
+:root { color: #152621; background: #f1f4ef; font: 16px/1.45 system-ui, sans-serif; }
+body { margin: 0; }
+button, input, textarea, select { font: inherit; }
+button { border: 1px solid #c4d2c9; border-radius: 10px; padding: .65rem .95rem; background: #fff; color: #173428; cursor: pointer; font-weight: 650; }
+button:hover:enabled { border-color: #317c5c; background: #edf7f1; }
+button:disabled { opacity: .54; cursor: default; }
+:focus-visible { outline: 3px solid #25815d; outline-offset: 3px; }
+.layout { max-width: 1180px; margin: auto; padding: 26px 30px 60px; }
+.top, .overview { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+.top { border-bottom: 1px solid #d4ded5; padding-bottom: 20px; }
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 760; }
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #174132; color: #d1f6e0; }
+.tabs { display: flex; gap: 5px; background: #e6ede6; padding: 4px; border-radius: 12px; }
+.tabs button { border: 0; background: transparent; }
+.tabs button[aria-pressed=true] { background: white; box-shadow: 0 1px 4px #102b2220; }
+.overview { margin: 30px 0 12px; }
+h1 { font-size: clamp(2.4rem, 6vw, 4rem); letter-spacing: -.07em; line-height: 1.03; margin: 10px 0; }
+h2 { font-size: 1.65rem; letter-spacing: -.04em; margin: .25rem 0 1rem; }
+.context, .hint, .empty, small, dt { color: #536961; }
+.eyebrow { margin: 0; color: #377259; font-size: .72rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+.balance { min-width: min(326px, 100%); background: #153c2f; color: #f3f9f5; border-radius: 17px; padding: 22px 25px; display: grid; gap: 5px; }
+.balance span { color: #c1dfcc; font-size: .9rem; }
+.balance strong { font-size: clamp(1.8rem, 4vw, 2.25rem); letter-spacing: -.05em; }
+.balance button { justify-self: start; margin-top: 4px; }
+.dashboard { display: grid; grid-template-columns: 1.16fr 1fr; gap: 20px; align-items: start; }
+.panel { background: #fff; border: 1px solid #d8e3d9; padding: 24px; border-radius: 17px; min-width: 0; }
+label { display: block; font-weight: 650; margin-bottom: 6px; }
+textarea, select, input { padding: 10px 12px; border-radius: 9px; border: 1px solid #bdcdc2; background: #fbfcfa; width: 100%; color: #152621; }
+textarea { margin-bottom: 10px; resize: vertical; }
+.primary { background: #1d6047; color: white; border-color: #1d6047; }
+.primary:hover:enabled { background: #164934; color: white; }
+.manual { border-top: 1px solid #e0e9e0; margin-top: 18px; padding-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.manual button { grid-column: span 2; justify-self: start; }
+.hint { font-size: .88rem; margin: 7px 0 0; }
+.empty { background: #f4f7f2; border-radius: 10px; padding: 16px; }
+.history { padding: 0; margin: 0; list-style: none; }
+.history li { border-bottom: 1px solid #e0e9e0; padding: 12px 0; display: flex; align-items: center; gap: 10px; }
+.avatar { border-radius: 13px; background: #e7f3e9; color: #25563d; display: grid; place-items: center; width: 36px; height: 36px; font-weight: 720; }
+small { display: block; }
+.outflow { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 650; }
+.review > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 1px solid #e0e9e0; padding: 10px 0; }
+dd { margin: 0; font-weight: 640; overflow-wrap: anywhere; }
+.review dd { text-align: right; }
+.mono { font-family: ui-monospace, monospace; font-size: .82rem; }
+.actions { display: flex; gap: 8px; }
+.receipt, .status p { padding: 12px; background: #eef6ed; border: 1px solid #d8e8d4; border-radius: 10px; }
+.receipt dt:not(:first-child) { margin-top: 8px; }
+.status p[role=alert] { background: #fff1ea; border-color: #f5d5c1; color: #7e3617; }
+@media (max-width: 720px) { .dashboard { grid-template-columns: 1fr; } .overview { align-items: stretch; flex-direction: column; } }
+@media (max-width: 440px) { .layout { padding: 16px; } .top { align-items: flex-start; flex-direction: column; } .panel { padding: 18px; } .manual { grid-template-columns: 1fr; } .manual button { grid-column: auto; } }
