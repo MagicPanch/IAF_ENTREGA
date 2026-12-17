@@ -16,7 +16,6 @@ Billetera web de pruebas para revisar transferencias en español antes de autori
 2. En **Name**, usá la variable de `.env.example` que corresponda a tu clave, por ejemplo `OPENAI_API_KEY`. Pegá la clave en **Value**, elegí `MagicPanch/IAF_ENTREGA` en **Repository access** y guardá el secreto. [Secretos de Codespaces](https://docs.github.com/en/codespaces/managing-your-codespaces/managing-your-account-specific-secrets-for-github-codespaces)
 3. Si el Codespace estaba abierto, detenelo desde GitHub y volvé a abrirlo para que cargue el secreto. Con la clave cargada como variable de entorno, el aviso `.env not found. Continuing without it.` es normal. Dejá las claves vacías en `.env.example`.
 
-Si usás OpenAI y recibís un `429`, revisá la cuota y los límites de tu proyecto de API. ChatGPT Plus y la API se facturan por separado. Mientras tanto podés preparar la misma transferencia con el formulario. [Facturación de ChatGPT y la API](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform)
 
 ### Levantar la aplicación
 
