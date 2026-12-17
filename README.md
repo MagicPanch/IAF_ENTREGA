@@ -1,4 +1,4 @@
-# Billetera IAF
+# IAF_ENTREGA
 
 Billetera web de pruebas para revisar transferencias en español antes de autorizarlas. En **Simulación**, las operaciones usan un saldo ficticio en SQLite. En **Red local**, la transferencia mueve tokens IAF de prueba mediante una cuenta inteligente ERC-7579, un EntryPoint ERC-4337 v0.7, Alto y un paymaster local.
 
